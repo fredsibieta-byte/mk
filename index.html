@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>fatmagul6.9</title>
+<meta name="claude:search" content="fatmagul6.9, application d’avis sur les matchs de football de six compétitions. Elle affiche pour chaque match un avis clair, son pourcentage de chances et d’autres avis (buts, les deux équipes marquent, score probable). Simple à utiliser sur téléphone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="fatmagul6.9">
+<meta name="theme-color" content="#14461F">
+<style>
+:root{--bg:#EEF3EF;--surface:#fff;--ink:#14261B;--muted:#5A6B60;--line:#D3DDD6;--good:#1E6B3C;--mid:#F2C200;--bad:#C8452D;--ongood:#fff;--onmid:#1a1a1a;--onbad:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A14;--surface:#172620;--ink:#E8F0EA;--muted:#98AA9E;--line:#2A3C31;--good:#4DB376;--bad:#E5735A;--ongood:#0c1a12;--onbad:#1a0c08;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101A14;--surface:#172620;--ink:#E8F0EA;--muted:#98AA9E;--line:#2A3C31;--good:#4DB376;--bad:#E5735A;--ongood:#0c1a12;--onbad:#1a0c08;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font:800 34px/1 system-ui,sans-serif;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+h2{font:700 20px/1.2 system-ui,sans-serif;margin:24px 0 10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:600 14px system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--good);color:var(--ongood);border-color:var(--good)}
+button:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.m{background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.m.l3{border-left-color:var(--good)}.m.l2{border-left-color:var(--mid)}.m.l1,.m.l0{border-left-color:var(--bad)}
+.when{font-size:13px;color:var(--muted);margin-bottom:4px}
+.teams{font-weight:700;font-size:18px;margin-bottom:6px}
+.tip{font-weight:600;font-size:16px;margin-bottom:8px}
+.pill{display:inline-block;font-weight:600;font-size:13px;padding:4px 10px;border-radius:6px}
+.l3 .pill{background:var(--good);color:var(--ongood)}
+.l2 .pill{background:var(--mid);color:var(--onmid)}
+.l1 .pill,.l0 .pill{background:var(--bad);color:var(--onbad)}
+.more{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:15px}
+.mh{font-weight:600;font-size:13px;color:var(--muted);margin-bottom:4px}
+.mk{display:flex;align-items:center;gap:8px;padding:3px 0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%}
+.dot.l3{background:var(--good)}.dot.l2{background:var(--mid)}.dot.l1,.dot.l0{background:var(--bad)}
+.how{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px}
+.how p{margin:0 0 8px}.how p:last-child{margin:0}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>fatmagul6.9</h1>
+<p class="sub">Avis sur les prochains matchs de football.</p>
+
+<div class="tabs" id="tabs">
+<button type="button" data-f="" aria-pressed="true">Tous</button>
+<button type="button" data-f="Premier League" aria-pressed="false">Premier League</button>
+<button type="button" data-f="Ligue 1" aria-pressed="false">Ligue 1</button>
+<button type="button" data-f="La Liga" aria-pressed="false">La Liga</button>
+<button type="button" data-f="Serie A" aria-pressed="false">Serie A</button>
+<button type="button" data-f="Bundesliga" aria-pressed="false">Bundesliga</button>
+<button type="button" data-f="Champions League" aria-pressed="false">Champions League</button>
+</div>
+
+<h2>Les 5 meilleurs avis</h2>
+<div id="top"></div>
+
+<h2>Tous les matchs</h2>
+<div id="all"></div>
+
+<h2>Comment lire</h2>
+<div class="how">
+<p><b>Vert</b> : avis très probable. <b>Jaune</b> : probable. <b>Rouge</b> : risqué, mieux vaut passer.</p>
+<p>« Ou match nul » veut dire que l’équipe ne perd pas : victoire ou nul, les deux te donnent raison.</p>
+<p>Le pourcentage est la chance que l’avis soit bon.</p>
+</div>
+<p class="note">Ce sont des estimations, pas des certitudes. L’appli ne connaît ni les blessures ni les compositions. Ne mise jamais plus que ce que tu peux perdre.</p>
+</main>
+
+<script>
+(function(){
+var D=[
+["Premier League","Fulham","Brentford","2026-12-12T15:00",31.9,26.9,41.2],
+["Premier League","Ipswich","Newcastle","2026-12-12T15:00",27.3,26,46.7],
+["Premier League","Liverpool","Leeds","2026-12-12T15:00",52.8,24.6,22.6],
+["Premier League","Manchester City","Chelsea","2026-12-12T17:30",62.3,19.9,17.8],
+["Premier League","Arsenal","Bournemouth","2026-12-13T14:00",60.6,22.3,17.1],
+["Premier League","Brighton","Everton","2026-12-13T14:00",58.2,22.9,18.9],
+["Premier League","Sunderland","Nottingham Forest","2026-12-13T14:00",30.3,30.5,39.2],
+["Premier League","Coventry","Aston Villa","2026-12-13T16:30",25.5,24.9,49.6],
+["Premier League","Crystal Palace","Manchester United","2026-12-13T19:00",29.2,25.1,45.7],
+["Premier League","Hull","Tottenham","2026-12-14T20:00",20.9,24.7,54.4],
+["Ligue 1","Auxerre","Toulouse","2026-12-11T19:45",23.3,25.5,51.2],
+["Ligue 1","PSG","Paris FC","2026-12-12T16:15",67.4,18.1,14.5],
+["Ligue 1","Angers","Strasbourg","2026-12-12T19:45",24,24.8,51.2],
+["Ligue 1","Brest","Troyes","2026-12-12T19:45",54.3,24.9,20.8],
+["Ligue 1","Le Havre","Le Mans","2026-12-12T19:45",34.1,27.5,38.4],
+["Ligue 1","Nice","Lens","2026-12-12T19:45",40.2,25.9,33.9],
+["Ligue 1","Lorient","Lille","2026-12-13T14:00",31.2,30,38.8],
+["Ligue 1","Rennes","Monaco","2026-12-13T16:15",39.4,26.2,34.4],
+["Ligue 1","Lyon","Marseille","2026-12-13T19:45",45.3,25.7,29],
+["La Liga","Elche","Séville","2026-12-11T20:00",27.1,27.4,45.5],
+["La Liga","Levante","Alavés","2026-12-12T13:00",35.8,28.2,36],
+["La Liga","Villarreal","Rayo Vallecano","2026-12-12T15:15",58,22.2,19.8],
+["La Liga","Málaga","FC Barcelone","2026-12-12T17:30",5.7,9.4,84.9],
+["La Liga","Betis","Racing Santander","2026-12-12T20:00",69.3,16.3,14.4],
+["La Liga","Atlético Madrid","Valence","2026-12-13T13:00",72.8,17,10.2],
+["La Liga","La Corogne","Athletic Bilbao","2026-12-13T15:15",30,27.8,42.2],
+["La Liga","Real Sociedad","Getafe","2026-12-13T17:30",60.9,22.3,16.8],
+["La Liga","Real Madrid","Osasuna","2026-12-13T20:00",84,10.2,5.8],
+["La Liga","Espanyol","Celta Vigo","2026-12-14T20:00",36.9,29.3,33.8],
+["Serie A","Udinese","Frosinone","2026-12-11T19:45",29.8,24.8,45.4],
+["Serie A","Cagliari","Venise","2026-12-12T14:00",37.7,28.6,33.7],
+["Serie A","Lecce","Sassuolo","2026-12-12T17:00",36.8,27.4,35.8],
+["Serie A","Côme","Bologne","2026-12-12T19:45",60.9,22.7,16.4],
+["Serie A","Lazio","Roma","2026-12-13T11:30",27.1,26.6,46.3],
+["Serie A","Inter","Torino","2026-12-13T14:00",79.5,12.7,7.8],
+["Serie A","Parme","Fiorentina","2026-12-13T17:00",18.3,22.8,58.9],
+["Serie A","Naples","Milan AC","2026-12-13T19:45",41.5,27.5,31],
+["Serie A","Atalanta","Genoa","2026-12-14T17:30",52.7,24.6,22.7],
+["Serie A","Juventus","Monza","2026-12-14T19:45",68.4,19,12.6],
+["Bundesliga","Hambourg","Schalke","2026-12-11T19:30",40.9,26.9,32.2],
+["Bundesliga","Dortmund","Augsbourg","2026-12-12T14:30",62.9,19.3,17.8],
+["Bundesliga","Stuttgart","Union Berlin","2026-12-12T14:30",70.2,16.5,13.3],
+["Bundesliga","Cologne","Leipzig","2026-12-12T14:30",26.5,22.7,50.8],
+["Bundesliga","Paderborn","Elversberg","2026-12-12T14:30",41.1,25.3,33.6],
+["Bundesliga","Mönchengladbach","Francfort","2026-12-12T17:30",33.8,24.4,41.8],
+["Bundesliga","Mayence","Fribourg","2026-12-13T14:30",39.5,26.6,33.9],
+["Bundesliga","Hoffenheim","Bayern Munich","2026-12-13T16:30",21.2,20.3,58.5],
+["Bundesliga","Brême","Leverkusen","2026-12-13T18:30",26,22.6,51.4],
+["Champions League","Betis","Côme","2026-12-09T17:45",38.1,25.2,36.7],
+["Champions League","Slovan Bratislava","Shakhtar","2026-12-09T17:45",18.5,23.1,58.4],
+["Champions League","Arsenal","Real Madrid","2026-12-09T20:00",43.1,24.9,32],
+["Champions League","Dortmund","Inter","2026-12-09T20:00",38.2,24.8,37],
+["Champions League","LASK Linz","Fenerbahçe","2026-12-09T20:00",34.8,25.2,40],
+["Champions League","Liverpool","Porto","2026-12-09T20:00",64.9,19.4,15.7],
+["Champions League","PSV","Atlético Madrid","2026-12-09T20:00",27.1,23.8,49.1],
+["Champions League","Lens","Bodø/Glimt","2026-12-09T20:00",39.8,24.2,36],
+["Champions League","Stuttgart","Lille","2026-12-09T20:00",49.5,24,26.5]
+];
+
+function pm(l,k){var p=Math.exp(-l);for(var i=1;i<=k;i++)p*=l/i;return p}
+var PT=[];for(var g=2;g<=42;g++){var t=[];for(var k=0;k<9;k++)t.push(pm(g/10,k));PT.push(t)}
+function fit(h,n,a){
+  var bi=0,bj=0,bd=1e9;
+  for(var x=0;x<41;x++)for(var y=0;y<41;y++){
+    var ph=0,pd=0,pa=0,A=PT[x],B=PT[y];
+    for(var i=0;i<9;i++)for(var j=0;j<9;j++){var p=A[i]*B[j];if(i>j)ph+=p;else if(i==j)pd+=p;else pa+=p}
+    var e=Math.pow(ph*100-h,2)+Math.pow(pd*100-n,2)+Math.pow(pa*100-a,2);
+    if(e<bd){bd=e;bi=x;bj=y}
+  }
+  return[bi,bj];
+}
+function markets(m){
+  var f=fit(m[4],m[5],m[6]),A=PT[f[0]],B=PT[f[1]],o15=0,o25=0,bt=0,best=0,bs='';
+  for(var i=0;i<9;i++)for(var j=0;j<9;j++){
+    var p=A[i]*B[j];
+    if(i+j>1)o15+=p;
+    if(i+j>2)o25+=p;
+    if(i>0&&j>0)bt+=p;
+    if(p>best){best=p;bs=i+' - '+j}
+  }
+  return{score:bs,list:[
+    ['Plus de 1,5 buts',o15],['Moins de 1,5 buts',1-o15],
+    ['Plus de 2,5 buts',o25],['Moins de 2,5 buts',1-o25],
+    ['Les deux équipes marquent',bt],['Une équipe ne marque pas',1-bt],
+    [m[1]+' marque au moins 1 but',1-A[0]],[m[2]+' marque au moins 1 but',1-B[0]],
+    ['Pas de match nul',(100-m[5])/100]
+  ]};
+}
+
+function lvl(p){return p==null?0:(p>=75?3:(p>=60?2:1))}
+var LAB=["À éviter : match trop serré","Risqué","Probable","Très probable"];
+
+function tip(m){
+  var h=m[4],n=m[5],a=m[6],home=h>=a,bp=home?h:a,op=home?a:h,bn=home?m[1]:m[2];
+  if(bp>=58)return{t:bn+" gagne",p:bp};
+  if(bp-op>=10)return{t:bn+" ou match nul",p:bp+n};
+  return{t:"Pas d’avis clair",p:null};
+}
+
+var items=D.map(function(m){var t=tip(m);return{m:m,t:t,l:lvl(t.p)}});
+var sorted=items.slice().sort(function(a,b){return (b.t.p==null?-1:b.t.p)-(a.t.p==null?-1:a.t.p)});
+
+function fmt(iso){
+  return new Date(iso+":00Z").toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+}
+
+function card(it){
+  var d=document.createElement('div');d.className='m l'+it.l;
+  var w=document.createElement('div');w.className='when';w.textContent=it.m[0]+', '+fmt(it.m[3])+' (GMT)';
+  var te=document.createElement('div');te.className='teams';te.textContent=it.m[1]+' - '+it.m[2];
+  var ti=document.createElement('div');ti.className='tip';ti.textContent='Avis : '+it.t.t;
+  var pi=document.createElement('span');pi.className='pill';
+  pi.textContent=it.t.p==null?LAB[0]:LAB[it.l]+' : '+Math.round(it.t.p)+' % de chances';
+  d.appendChild(w);d.appendChild(te);d.appendChild(ti);d.appendChild(pi);
+
+  var mk=it.mk||(it.mk=markets(it.m));
+  var box=document.createElement('div');box.className='more';
+  var hd=document.createElement('div');hd.className='mh';hd.textContent='Autres avis';box.appendChild(hd);
+  var pick=mk.list.filter(function(x){return x[1]>=0.6}).sort(function(a,b){return b[1]-a[1]}).slice(0,3);
+  if(!pick.length){var z=document.createElement('div');z.className='mk';z.textContent='Pas d’autre avis fiable sur ce match.';box.appendChild(z)}
+  pick.forEach(function(x){
+    var r=document.createElement('div');r.className='mk';
+    var dot=document.createElement('span');dot.className='dot l'+lvl(x[1]*100);
+    var t=document.createElement('span');t.textContent=x[0]+' : '+Math.round(x[1]*100)+' %';
+    r.appendChild(dot);r.appendChild(t);box.appendChild(r);
+  });
+  var sc=document.createElement('div');sc.className='mk';sc.style.color='var(--muted)';sc.textContent='Score le plus probable : '+mk.score;box.appendChild(sc);
+  d.appendChild(box);
+  return d;
+}
+
+var filter='';
+function render(){
+  var top=document.getElementById('top'),all=document.getElementById('all');
+  top.textContent='';all.textContent='';
+  var list=sorted.filter(function(i){return !filter||i.m[0]===filter});
+  list.slice(0,5).forEach(function(i){top.appendChild(card(i))});
+  var byDate=items.filter(function(i){return !filter||i.m[0]===filter}).sort(function(a,b){return a.m[3]<b.m[3]?-1:1});
+  byDate.forEach(function(i){all.appendChild(card(i))});
+}
+
+document.getElementById('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  filter=b.getAttribute('data-f');
+  Array.prototype.forEach.call(this.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  render();
+});
+render();
+})();
+</script>
+</body>
+</html>
